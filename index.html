@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>For My Love ❤️</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:url('yourphoto.jpg') no-repeat center center fixed;
+    background-size:cover;
+    overflow:hidden;
+    color:white;
+}
+
+/* Lock Screen */
+#lockScreen{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,0.6);
+}
+
+input{
+    padding:10px;
+    border-radius:20px;
+    border:none;
+    text-align:center;
+}
+
+button{
+    margin-top:10px;
+    padding:8px 20px;
+    border-radius:20px;
+    border:none;
+    background:white;
+    color:#ff4d6d;
+    cursor:pointer;
+}
+
+/* Puzzle Section */
+#puzzleSection{
+    display:none;
+    height:100vh;
+    background:rgba(0,0,0,0.7);
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+#puzzle{
+    width:300px;
+    height:300px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr);
+    gap:2px;
+}
+
+.tile{
+    background-image:url('yourphoto.jpg');
+    background-size:300px 300px;
+    cursor:pointer;
+}
+
+/* Love Content */
+#content{
+    display:none;
+    height:100vh;
+    background:rgba(0,0,0,0.4);
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+}
+
+.message{
+    background:rgba(255,255,255,0.2);
+    padding:20px;
+    border-radius:20px;
+    max-width:80%;
+    font-size:18px;
+}
+
+/* Falling */
+.falling{
+    position:absolute;
+    top:-50px;
+    animation:fall 8s linear infinite;
+}
+
+@keyframes fall{
+    0%{transform:translateY(0) rotate(0);}
+    100%{transform:translateY(110vh) rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOCK -->
+<div id="lockScreen">
+    <h1>Enter Password ❤️</h1>
+    <input type="password" id="password">
+    <button onclick="unlock()">Unlock</button>
+</div>
+
+<!-- PUZZLE -->
+<div id="puzzleSection">
+    <h2>Fix our picture first 🧩</h2>
+    <div id="puzzle"></div>
+</div>
+
+<!-- LOVE MESSAGE -->
+<div id="content">
+    <h1>HAPPY VALENTINES MY LOVE ❤️</h1>
+    <div class="message">
+        You solved us just like this puzzle.<br><br>
+        It’s funny how life works… I never expected to meet someone like you, and yet here you are, turning my world upside down in the most beautiful way. Loving you came unexpectedly too, effortless, surprising, and completely real but I wouldn’t change a single moment of it. Every smile, every laugh, every quiet moment we share makes me realize how lucky I am to have you.
+
+Sometimes I sit and think about how I met you and honestly, it still feels so unexpected. Life has a funny way of surprising us, and meeting you was one of those surprises I never saw coming, but now, I can’t imagine my life without it. And then came loving you… unexpectedly, too. I never planned to fall so completely, so effortlessly, but here I am, head over heels for you in ways I didn’t even know were possible.
+
+Every moment with you, big or small, feels like magic. The way you laugh, the way you care, the way you just are it fills my heart in ways I didn’t know it could be filled. Loving you has been the kind of unexpected blessing that makes all the ordinary moments feel extraordinary. You’ve turned the simple, everyday parts of life into memories I’ll treasure forever.
+
+I just want to say thank you for being my person, for making ordinary days feel extraordinary, and for letting me love you in ways I never thought possible. Meeting you was unexpected. Loving you was unexpected. But being with you… being with you feels like exactly where I’m supposed to be. 
+
+
+I hope that this time lalabs, I’m being loved not just because I’m the one who stayed, not just because I’m the one who’s always there but because of who I truly am. I hope I’m chosen for my heart, my flaws, my softness, my strength, and everything in between. Bagaw mo pa diba.
+
+I don’t want to be loved out of convenience or because I’m the only one around. I want to be loved intentionally because I matter, because I’m valued, because I’m enough just as I am.
+
+I hope this time, the love I receive is certain. The kind of love that sees me fully and still chooses me every single day. <br><br>
+        I loveeeee youuuu sooo muchhhh ❤️
+    </div>
+</div>
+
+<script>
+let order = [];
+
+function unlock(){
+    if(document.getElementById("password").value==="ILOVEYOU"){
+        document.getElementById("lockScreen").style.display="none";
+        document.getElementById("puzzleSection").style.display="flex";
+        createPuzzle();
+    }else{
+        alert("Wrong password 😢");
+    }
+}
+
+function createPuzzle(){
+    const puzzle=document.getElementById("puzzle");
+    puzzle.innerHTML="";
+    order = [...Array(9).keys()];
+    shuffle(order);
+
+    order.forEach((num,index)=>{
+        const tile=document.createElement("div");
+        tile.className="tile";
+        tile.style.backgroundPosition=`${-(num%3)*100}px ${-Math.floor(num/3)*100}px`;
+        tile.dataset.correct=num;
+        tile.dataset.current=index;
+        tile.onclick=()=>swap(tile);
+        puzzle.appendChild(tile);
+    });
+}
+
+function shuffle(array){
+    for(let i=array.length-1;i>0;i--){
+        let j=Math.floor(Math.random()*(i+1));
+        [array[i],array[j]]=[array[j],array[i]];
+    }
+}
+
+let first=null;
+
+function swap(tile){
+    if(!first){
+        first=tile;
+        tile.style.opacity="0.6";
+    }else{
+        let tempPos=first.style.backgroundPosition;
+        first.style.backgroundPosition=tile.style.backgroundPosition;
+        tile.style.backgroundPosition=tempPos;
+        first.style.opacity="1";
+        first=null;
+        checkWin();
+    }
+}
+
+function checkWin(){
+    const tiles=document.querySelectorAll(".tile");
+    let win=true;
+    tiles.forEach((tile,i)=>{
+        const correctPos=`${-(i%3)*100}px ${-Math.floor(i/3)*100}px`;
+        if(tile.style.backgroundPosition!==correctPos){
+            win=false;
+        }
+    });
+    if(win){
+        document.getElementById("puzzleSection").style.display="none";
+        document.getElementById("content").style.display="flex";
+        startFalling();
+    }
+}
+
+function startFalling(){
+    setInterval(()=>{
+        const elem=document.createElement("div");
+        elem.className="falling";
+        elem.innerHTML=Math.random()<0.5?"🌹":"❤️";
+        elem.style.left=Math.random()*100+"vw";
+        elem.style.fontSize=(Math.random()*25+15)+"px";
+        document.body.appendChild(elem);
+        setTimeout(()=>elem.remove(),8000);
+    },300);
+}
+</script>
+
+</body>
+</html>
